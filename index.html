@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投資家タイプ診断</title>
+    <style>
+        body {
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        h1 { font-size: 1.5rem; color: #2c3e50; margin-bottom: 1.5rem; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn:hover { background-color: #2980b9; }
+        .result-box {
+            display: none; /* 最初は隠す */
+            animation: fadeIn 0.5s;
+        }
+        .result-title { font-size: 1.8rem; font-weight: bold; color: #e74c3c; margin: 20px 0; }
+        .ad-space {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            color: #856404;
+            font-weight: bold;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-container">
+    <h1 id="question-text">診断を読み込み中...</h1>
+    <div id="options"></div>
+</div>
+
+<div class="container result-box" id="result-container">
+    <h2>あなたの投資家タイプは...</h2>
+    <div class="result-title" id="result-type"></div>
+    <p id="result-desc"></p>
+    
+    <div class="ad-space">
+        <p>▼ あなたにおすすめの投資戦略 ▼</p>
+        <p>（ここに「SBI証券」や「松井証券」などのアフィリエイトリンクを貼ります）</p>
+        <button class="btn" onclick="location.reload()">もう一度診断する</button>
+    </div>
+</div>
+
+<script>
+    // 質問データ（ここで質問を自由に変えられます）
+    const questions = [
+        {
+            text: "Q1. 保有株が急に10%暴落しました。どうする？",
+            options: [
+                { text: "怖いので即損切りする", score: 1 },
+                { text: "チャンス！買い増し（ナンピン）する", score: 3 },
+                { text: "気絶して見なかったことにする", score: 2 }
+            ]
+        },
+        {
+            text: "Q2. 投資の目的は？",
+            options: [
+                { text: "老後の資金（コツコツ）", score: 1 },
+                { text: "配当金でお小遣い", score: 2 },
+                { text: "億り人になってFIREしたい", score: 3 }
+            ]
+        },
+        {
+            text: "Q3. 好きな言葉は？",
+            options: [
+                { text: "元本保証", score: 1 },
+                { text: "複利効果", score: 2 },
+                { text: "一発逆転", score: 3 }
+            ]
+        }
+    ];
+
+    let currentQuestion = 0;
+    let totalScore = 0;
+
+    function loadQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-text").innerText = q.text;
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        q.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerText = opt.text;
+            btn.onclick = () => nextQuestion(opt.score);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function nextQuestion(score) {
+        totalScore += score;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-container").style.display = "none";
+        document.getElementById("result-container").style.display = "block";
+        
+        const typeEl = document.getElementById("result-type");
+        const descEl = document.getElementById("result-desc");
+
+        // スコアによる判定ロジック
+        if (totalScore <= 4) {
+            typeEl.innerText = "【堅実な守り神タイプ】";
+            descEl.innerText = "あなたはリスクを嫌う堅実派。つみたてNISAでオルカンを毎月買うのが最強です。";
+        } else if (totalScore <= 7) {
+            typeEl.innerText = "【配当金ハンタータイプ】";
+            descEl.innerText = "バランス感覚が抜群。高配当株をスイングトレードして、着実に資産を増やしましょう。";
+        } else {
+            typeEl.innerText = "【ギャンブラー投資家タイプ】";
+            descEl.innerText = "リスクを恐れない勇者（または狂人）。信用取引に手を出して退場しないように注意！";
+        }
+    }
+
+    // 開始
+    loadQuestion();
+</script>
+
+</body>
+</html>
